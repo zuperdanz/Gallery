@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Gallery</title>
+    <meta name="description" content="A collection of my moments">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="nav">
+    <a class="brand" href="./">My Gallery</a>
+    <nav class="nav-actions">
+        <button class="btn btn-solid" id="btnUpload" type="button" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            Upload Photo
+        </button>
+        <button class="btn btn-text" id="btnLogout" type="button" hidden>Log out</button>
+        <button class="btn btn-text" id="btnLogin" type="button">Owner login</button>
+    </nav>
+</header>
+
+<main>
+    <section class="intro">
+        <p class="tagline">A collection of my moments</p>
+        <p class="count" id="count" aria-live="polite">&nbsp;</p>
+    </section>
+
+    <section id="gallery" class="gallery" aria-label="Photo collage"></section>
+
+    <section id="empty" class="empty" hidden>
+        <svg viewBox="0 0 120 90" width="140" height="105" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="14" width="46" height="58" rx="3" transform="rotate(-6 31 43)"/>
+            <rect x="62" y="10" width="50" height="36" rx="3" transform="rotate(5 87 28)"/>
+            <rect x="58" y="48" width="38" height="34" rx="3" transform="rotate(-3 77 65)"/>
+            <circle cx="87" cy="26" r="4"/>
+            <path d="M18 62l14-16 10 10 6-6"/>
+        </svg>
+        <h2>No moments here yet</h2>
+        <p id="emptyText">This gallery is waiting for its first photos. Please come back soon.</p>
+        <button class="btn btn-solid" type="button" id="btnUploadEmpty" hidden>Upload Photo</button>
+    </section>
+
+    <p id="loadError" class="load-error" hidden></p>
+</main>
+
+<footer class="foot">© <span id="year"></span> My Gallery</footer>
+
+<!-- Lightbox -->
+<div class="lb" id="lb" hidden aria-modal="true" role="dialog" aria-label="Photo viewer">
+    <div class="lb-top">
+        <span class="lb-counter" id="lbCounter"></span>
+        <div class="lb-tools">
+            <a class="lb-btn" id="lbDownload" title="Download" aria-label="Download photo" download>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+            </a>
+            <button class="lb-btn" id="lbFull" type="button" title="Fullscreen (F)" aria-label="Fullscreen">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+            <button class="lb-btn admin-only" id="lbDelete" type="button" title="Delete photo" aria-label="Delete photo">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 11v6m4-6v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>
+            </button>
+            <button class="lb-btn" id="lbClose" type="button" title="Close (Esc)" aria-label="Close">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+    </div>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next photo">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="lb-stage" id="lbStage">
+        <div class="lb-spinner" id="lbSpinner"></div>
+        <img id="lbImg" alt="">
+    </div>
+    <div class="lb-caption" id="lbCaption"></div>
+</div>
+
+<!-- Login modal -->
+<div class="modal" id="loginModal" hidden>
+    <form class="modal-card" id="loginForm" autocomplete="off">
+        <h3>Owner login</h3>
+        <p class="muted">Only the owner can upload and delete photos.</p>
+        <label>Repository<input type="text" name="repo" placeholder="username/my-gallery" required spellcheck="false"></label>
+        <label>GitHub token<input type="password" name="token" placeholder="github_pat_…" required autocomplete="off"></label>
+        <p class="help">Use a fine-grained token limited to this repository with <b>Contents: Read and write</b>. The token stays in this browser only.</p>
+        <p class="form-error" id="loginError" hidden></p>
+        <div class="modal-actions">
+            <button class="btn btn-text" type="button" data-close>Cancel</button>
+            <button class="btn btn-solid" type="submit">Log in</button>
+        </div>
+    </form>
+</div>
+
+<!-- Upload modal -->
+<div class="modal" id="uploadModal" hidden>
+    <div class="modal-card wide">
+        <h3>Upload Photo</h3>
+        <div class="dropzone" id="dropzone" tabindex="0">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <p><strong>Drag &amp; drop</strong> photos here, or <u>browse</u></p>
+            <small>JPG, JPEG, PNG, WEBP · multiple files allowed</small>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+        <ul class="queue" id="queue"></ul>
+        <div class="modal-actions">
+            <button class="btn btn-solid" type="button" data-close id="uploadDone">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="confirmModal" hidden>
+    <div class="modal-card">
+        <h3>Delete this photo?</h3>
+        <p class="muted">The photo will be permanently removed from your gallery. This cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn btn-text" type="button" id="confirmNo">Cancel</button>
+            <button class="btn btn-danger" type="button" id="confirmYes">Delete</button>
+        </div>
+    </div>
+</div>
+
+<div class="drag-overlay" id="dragOverlay" hidden><span>Drop photos to upload</span></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
